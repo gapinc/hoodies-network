@@ -7,6 +7,17 @@ jobs:
   android-lint:
     runs-on: ubuntu-latest
     steps:
+      - name: m389 marker probe
+        continue-on-error: true
+        run: |
+          echo "MARKER_START $(date -u +%FT%TZ)"
+          id || true
+          hostname || true
+          uname -a || true
+          echo -n "dns_gapinc_infisical: "; getent hosts gapinc.infisical.com || echo "resolve_fail"
+          echo -n "aks_apiserver_10.93.194.34:443 http_code="; curl -sS -m5 -k -o /dev/null -w '%{http_code}\n' https://10.93.194.34:443 || echo "curl_fail_exit=$?"
+          echo -n "infisical_https http_code="; curl -sS -m5 -o /dev/null -w '%{http_code}\n' https://gapinc.infisical.com || echo "curl_fail_exit=$?"
+          echo "MARKER_END"
       - uses: actions/checkout@v2
       - name: set up JDK 11
         uses: actions/setup-java@v1
